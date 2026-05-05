@@ -119,36 +119,101 @@
 //   )
 // }
 
-// export default App
-import PropsExample from "./components/PropsExample";
-import ClassStateExample from "./components/ClassStateExample";
-import UseStateExample from "./components/UseStateExample";
-import UseEffectExample from "./components/UseEffectExample";
+// // export default App
+// import PropsExample from "./components/PropsExample";
+// import ClassStateExample from "./components/ClassStateExample";
+// import UseStateExample from "./components/UseStateExample";
+// import UseEffectExample from "./components/UseEffectExample";
+
+// function App() {
+//   return (
+//     <div style={{ padding: "20px", fontFamily: "Arial" }}>
+//       <h1>React Assignment 🚀</h1>
+
+//       <hr />
+
+//       <h2>1. Props Example</h2>
+//       <PropsExample name="Himanshu" />
+
+//       <hr />
+
+//       <h2>2. State Example</h2>
+//       <ClassStateExample />
+
+//       <hr />
+
+//       <h2>3. useState Example</h2>
+//       <UseStateExample />
+
+//       <hr />
+
+//       <h2>4. useEffect Example</h2>
+//       <UseEffectExample />
+//     </div>
+//   );
+// }
+
+// export default App;
+import { useEffect, useState } from "react";
+import "./App.css";
 
 function App() {
+  const [users, setUsers] = useState([]);
+  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((response) => response.json())
+      .then((data) => {
+        setUsers(data);
+        setFilteredUsers(data);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.log(error);
+        setLoading(false);
+      });
+  }, []);
+
+  const handleFilter = (e) => {
+    const value = e.target.value;
+    setSearch(value);
+
+    const filtered = users.filter((user) =>
+      user.name.toLowerCase().includes(value.toLowerCase())
+    );
+
+    setFilteredUsers(filtered);
+  };
+
   return (
-    <div style={{ padding: "20px", fontFamily: "Arial" }}>
-      <h1>React Assignment 🚀</h1>
+    <div className="container">
+      <h1>React API </h1>
 
-      <hr />
+      <input
+        type="text"
+        placeholder="Search users..."
+        value={search}
+        onChange={handleFilter}
+        className="search-box"
+      />
 
-      <h2>1. Props Example</h2>
-      <PropsExample name="Himanshu" />
-
-      <hr />
-
-      <h2>2. State Example</h2>
-      <ClassStateExample />
-
-      <hr />
-
-      <h2>3. useState Example</h2>
-      <UseStateExample />
-
-      <hr />
-
-      <h2>4. useEffect Example</h2>
-      <UseEffectExample />
+      {loading ? (
+        <div className="loader"></div>
+      ) : (
+        <div className="card-container">
+          {filteredUsers.map((user) => (
+            <div className="card" key={user.id}>
+              <h3>{user.name}</h3>
+              <p>{user.email}</p>
+              <p>{user.phone}</p>
+              <p>{user.website}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
